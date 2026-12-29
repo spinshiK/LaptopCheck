@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LaptopCheck — portable Windows diagnostics for laptops &amp; desktop PCs</title>
+  <meta name="description" content="Free, portable Windows diagnostics: hardware inventory, SMART, battery health, FurMark stress test, CPU/RAM/VRAM checks and an offline HTML report. No installation. No telemetry. MIT.">
+  <meta name="theme-color" content="#08131a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="LaptopCheck — portable Windows diagnostics">
+  <meta property="og:description" content="Check a used laptop or desktop PC before you buy: SMART, battery, sensors, stress test, CPU/RAM/VRAM checks and an offline report.">
+  <meta property="og:url" content="https://spinshiK.github.io/LaptopCheck/">
+  <meta property="og:image" content="https://spinshiK.github.io/LaptopCheck/assets/social-preview.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="LaptopCheck — portable Windows diagnostics">
+  <meta name="twitter:description" content="No install. No telemetry. Free and open source. Check the PC before you buy.">
+  <meta name="twitter:image" content="https://spinshiK.github.io/LaptopCheck/assets/social-preview.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310232a'/%3E%3Cpath d='M6 17h5l2.2-6 4.1 12 2.6-7H26' fill='none' stroke='%2345d6c5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #08131a;
+      --bg-soft: #0c1b24;
+      --card: #10232d;
+      --card-2: #132a35;
+      --line: #23414c;
+      --text: #eef6f6;
+      --muted: #9ab2bd;
+      --teal: #45d6c5;
+      --teal-dark: #0f5b56;
+      --warn: #ffb454;
+      --radius: 18px;
+      --wrap: 1160px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 85% -5%, rgba(31, 154, 145, .24), transparent 65%),
+        radial-gradient(700px 480px at -10% 30%, rgba(20, 92, 130, .22), transparent 70%),
+        var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--teal); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(100% - 40px, var(--wrap)); margin: 0 auto; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 24px 0;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--text); font-weight: 700; font-size: 1.16rem; letter-spacing: -.01em; }
+    .brand:hover { text-decoration: none; }
+    .brand svg { width: 34px; height: 34px; flex: none; }
+    nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; font-size: .93rem; }
+    nav a { color: #c5d8df; }
+    nav a:hover { color: var(--teal); }
+    .nav-pill { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+
+    .hero { padding: 46px 0 60px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.15fr); align-items: center; gap: 52px; }
+    h1 { margin: 0 0 16px; font-size: clamp(2.35rem, 4.4vw, 4rem); line-height: 1.05; letter-spacing: -.045em; }
+    h1 span { color: var(--teal); }
+    .lead { color: #b7cad3; font-size: clamp(1rem, 1.4vw, 1.12rem); max-width: 55ch; margin: 0 0 28px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 21px; border-radius: 11px; font-weight: 700; font-size: .97rem; border: 1px solid transparent; transition: transform .15s ease, background .15s ease; }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary { background: var(--teal); color: #062520; box-shadow: 0 8px 18px rgba(0, 0, 0, .35); }
+    .btn-primary:hover { background: #62e5d6; }
+    .btn-secondary { border-color: #38626c; background: rgba(16, 39, 47, .8); color: var(--text); }
+    .btn-secondary:hover { background: #173540; }
+    .micro { margin-top: 15px; color: #7e9ba7; font-size: .82rem; }
+
+    .shot-frame { position: relative; }
+    .shot-frame::before { content: ""; position: absolute; inset: 12% 6% -6% 8%; background: rgba(0, 0, 0, .42); filter: blur(55px); z-index: 0; }
+    .shot-frame img { position: relative; z-index: 1; width: 100%; border-radius: 14px; border: 1px solid #35535d; box-shadow: 0 28px 80px rgba(0, 0, 0, .55); }
+    .shot-caption { position: relative; z-index: 1; margin-top: 12px; text-align: right; color: #688692; font-size: .75rem; }
+
+    .trust { padding: 8px 0; border-top: 1px solid rgba(58, 91, 101, .45); border-bottom: 1px solid rgba(58, 91, 101, .45); background: rgba(8, 21, 28, .55); }
+    .trust-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; }
+    .trust-item { padding: 10px 22px; text-align: center; color: #b9ced6; font-size: .9rem; }
+    .trust-item strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: 1px; }
+
+    section { padding: 76px 0; }
+    .section-head { max-width: 760px; margin-bottom: 32px; }
+    h2 { font-size: clamp(1.8rem, 3vw, 2.65rem); line-height: 1.14; letter-spacing: -.035em; margin: 0 0 12px; }
+    .section-head p { color: var(--muted); font-size: 1.02rem; margin: 0; }
+
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .card { padding: 22px; background: linear-gradient(155deg, rgba(22, 49, 60, .86), rgba(13, 31, 40, .88)); border: 1px solid var(--line); border-radius: var(--radius); }
+    .card-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: rgba(35, 129, 119, .25); border: 1px solid rgba(69, 214, 197, .25); color: var(--teal); font-weight: 800; margin-bottom: 13px; }
+    .card h3 { margin: 0 0 6px; font-size: 1.04rem; letter-spacing: -.01em; }
+    .card p { margin: 0; color: var(--muted); font-size: .91rem; }
+
+    .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .profile { padding: 25px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(13, 31, 40, .7); }
+    .profile h3 { margin: 0 0 10px; font-size: 1.2rem; }
+    .profile ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    .profile li { margin: 7px 0; }
+    .profile .tag { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); margin-bottom: 7px; }
+
+    .split { display: grid; grid-template-columns: .92fr 1.08fr; gap: 44px; align-items: center; }
+    .split .shot-frame img { border-radius: 14px; }
+    .steps { counter-reset: step; display: grid; gap: 15px; }
+    .step { display: grid; grid-template-columns: 34px 1fr; gap: 13px; align-items: start; }
+    .step::before { counter-increment: step; content: counter(step); width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px; border: 1px solid rgba(69, 214, 197, .35); background: rgba(21, 81, 80, .38); color: var(--teal); font-weight: 800; font-size: .86rem; }
+    .step strong { display: block; margin-bottom: 2px; }
+    .step span { color: var(--muted); font-size: .92rem; }
+
+    .download-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .download { padding: 25px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(150deg, rgba(20, 49, 58, .9), rgba(11, 28, 36, .92)); }
+    .download.recommended { border-color: rgba(69, 214, 197, .6); box-shadow: 0 18px 50px rgba(0, 0, 0, .26); }
+    .download h3 { margin: 0 0 4px; font-size: 1.16rem; }
+    .download .kind { color: var(--muted); font-size: .86rem; margin-bottom: 13px; }
+    .download p { margin: 0 0 17px; color: #bfd2da; font-size: .92rem; }
+    .download .btn { width: 100%; }
+    .download .hint { margin: 10px 0 0; font-size: .78rem; color: #7e9ba7; }
+    .small-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 18px; color: #a8c1cb; font-size: .9rem; }
+
+    .warning { margin-top: 25px; padding: 17px 19px; border-radius: 13px; border: 1px solid rgba(255, 180, 84, .34); background: rgba(77, 51, 24, .25); color: #e8c793; font-size: .9rem; }
+    .warning strong { color: #ffd08c; }
+
+    details { border-top: 1px solid var(--line); padding: 17px 0; }
+    details:last-child { border-bottom: 1px solid var(--line); }
+    summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-weight: 650; color: var(--text); }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--teal); font-size: 1.35rem; line-height: 1; font-weight: 400; }
+    details[open] summary::after { content: "−"; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: .93rem; max-width: 85ch; }
+
+    footer { border-top: 1px solid var(--line); background: rgba(5, 15, 21, .7); padding: 32px 0 38px; }
+    .footer-grid { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 17px; color: var(--muted); font-size: .87rem; }
+    .footer-note { color: #6f8b96; font-size: .8rem; max-width: 62ch; margin-top: 8px; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .split { grid-template-columns: 1fr; }
+      .hero { padding-top: 24px; }
+      .hero-grid { gap: 34px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+      .trust-grid { grid-template-columns: 1fr 1fr; }
+      .split .shot-frame { order: 2; }
+    }
+    @media (max-width: 680px) {
+      header { align-items: flex-start; flex-direction: column; gap: 14px; padding-top: 18px; }
+      nav { gap: 14px; }
+      .cards, .profiles, .download-panel { grid-template-columns: 1fr; }
+      section { padding: 52px 0; }
+      .trust-grid { grid-template-columns: 1fr 1fr; }
+      .trust-item { padding: 14px 10px; }
+      .hero .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#top" aria-label="LaptopCheck home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10232a"/><path d="M6 17h5l2.2-6 4.1 12 2.6-7H26" fill="none" stroke="#45d6c5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        LaptopCheck
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#profiles">Laptop or desktop</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-pill" href="https://github.com/spinshiK/LaptopCheck">GitHub ↗</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 id="hero-title">Know what you're buying.<br><span>Check the PC first.</span></h1>
+          <p class="lead">LaptopCheck is a free portable Windows diagnostic suite for used laptops and desktop PCs. Hardware inventory, SMART, battery health, stress test, CPU/RAM/VRAM checks and a clean offline report — in one small app.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/LaptopCheck-0.6.0-onefile.exe">Download one file · 44.5 MiB</a>
+            <a class="btn btn-secondary" href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/LaptopCheck-0.6.0-portable.zip">Portable ZIP for USB</a>
+          </div>
+          <div class="micro">v0.6.0 · Windows x64 · MIT · No installation · No telemetry</div>
+        </div>
+        <div class="shot-frame">
+          <img src="assets/screenshots/main-summary.png" width="1282" height="722" alt="LaptopCheck main window with anonymized sample data">
+          <div class="shot-caption">Interface preview · sample data</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trust">
+      <div class="wrap trust-grid">
+        <div class="trust-item"><strong>Offline</strong>No telemetry or network code</div>
+        <div class="trust-item"><strong>Portable</strong>Run from a USB drive or Downloads</div>
+        <div class="trust-item"><strong>Open source</strong>MIT-licensed Rust code</div>
+        <div class="trust-item"><strong>Report</strong>Self-contained HTML you can keep</div>
+      </div>
+    </div>
+
+    <section id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">A practical pre-purchase inspection, not a single benchmark.</h2>
+          <p>Eight focused modules give you a report you can actually discuss with a seller, a technician or a friend.</p>
+        </div>
+        <div class="cards">
+          <article class="card">
+            <div class="card-icon">01</div>
+            <h3>Hardware inventory</h3>
+            <p>CPU, RAM modules, GPUs, monitor/EDID details, motherboard, BIOS and Windows version. Unreported fields stay “not reported”.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">02</div>
+            <h3>Storage &amp; battery</h3>
+            <p>S.M.A.R.T. health, temperature, power-on hours, TBW/NVMe wear, and battery design/full capacity with wear and cycle count on laptops.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">03</div>
+            <h3>Hidden issues</h3>
+            <p>30 days of Windows System and Application events: WHEA, TDR/4101, Kernel-Power 41, disk/NTFS errors, storage resets and BitLocker status.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">04</div>
+            <h3>Interactive tests</h3>
+            <p>Fullscreen pixel test, every-key keyboard matrix, USB hot-plug log, stereo audio signal and camera preview.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">05</div>
+            <h3>Stress test</h3>
+            <p>FurMark 2 starts automatically and closes by timer. Temperatures, clocks, power and throttling are analysed and logged to CSV.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">06</div>
+            <h3>CPU / RAM / VRAM</h3>
+            <p>Built-in arithmetic and memory tests plus memtest_vulkan for VRAM. Automatic start, automatic stop, clear pass/fail result. No EULA pop-ups.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">07</div>
+            <h3>Performance estimate</h3>
+            <p>Approximate FPS for popular games at Full HD, 2K and 4K and a task-suitability summary based on the detected hardware.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">08</div>
+            <h3>Offline HTML report</h3>
+            <p>Findings, test results, system details and your manual test notes in one self-contained file. CSS and camera snapshot are embedded.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">09</div>
+            <h3>Russian UI, English docs</h3>
+            <p>The application interface is in Russian; this page, the README and the quick start are available in English.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="profiles" aria-labelledby="profiles-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="profiles-title">Laptop and desktop checks are not the same.</h2>
+          <p>Choose the device type in the sidebar. The first scan auto-detects it from the battery; you can always override the choice.</p>
+        </div>
+        <div class="profiles">
+          <article class="profile">
+            <div class="tag">Laptop</div>
+            <h3>Battery, camera and portable thermals</h3>
+            <ul>
+              <li>Battery wear, full charge capacity, cycles and AC status.</li>
+              <li>Camera included in the inspection plan.</li>
+              <li>Default stress test 3 minutes; CPU/RAM/VRAM 1 minute.</li>
+              <li>Guidance for surface, vents, hinges and the power adapter.</li>
+            </ul>
+          </article>
+          <article class="profile">
+            <div class="tag">Desktop PC</div>
+            <h3>Power, cooling and long-run stability</h3>
+            <ul>
+              <li>Battery section hidden; a “Power” tile replaces it in the summary.</li>
+              <li>Camera marked optional and no battery warnings in the report.</li>
+              <li>Default stress test 5 minutes; CPU/RAM/VRAM 3 minutes.</li>
+              <li>Guidance for PSU stability, coolers, fan noise and case temperatures.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="tests-title">
+      <div class="wrap split">
+        <div class="shot-frame">
+          <img src="assets/screenshots/memory-tests.png" width="1282" height="722" alt="CPU, RAM and VRAM checks in LaptopCheck, anonymized screenshot">
+          <div class="shot-caption">Interface preview · sample data</div>
+        </div>
+        <div>
+          <h2 id="tests-title">Stress the CPU, RAM and VRAM — without EULA pop-ups.</h2>
+          <p class="lead">CPU and RAM checks are built into the Rust executable. VRAM uses the free, zlib-licensed <code>memtest_vulkan</code> CLI. Every check starts with one button, stops itself after the selected duration and gives a clear result.</p>
+          <div class="steps">
+            <div class="step"><div><strong>CPU</strong><span>Multithreaded xorshift64 and floating-point self-test against a reference state.</span></div></div>
+            <div class="step"><div><strong>RAM</strong><span>Address-dependent patterns in a dedicated block of up to 2 GiB. Quick screen, not a MemTest86 replacement.</span></div></div>
+            <div class="step"><div><strong>VRAM</strong><span>memtest_vulkan writes and verifies patterns through Vulkan. 5–6 minutes recommended for a serious check.</span></div></div>
+            <div class="step"><div><strong>Stress</strong><span>FurMark 2 with automatic start/stop, LHM 0.9.4 WMI sensors and CSV telemetry.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="download-title">Take it with you.</h2>
+          <p>Both downloads are the same 0.6.0 release. Pick the one-file build for convenience or the ZIP for a USB drive.</p>
+        </div>
+        <div class="download-panel">
+          <article class="download recommended">
+            <h3>One file</h3>
+            <div class="kind">LaptopCheck-0.6.0-onefile.exe · ~44.5 MiB</div>
+            <p>Download, double-click, use. On first launch the helpers are unpacked into <code>%LOCALAPPDATA%\LaptopCheck\bundle</code>.</p>
+            <a class="btn btn-primary" href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/LaptopCheck-0.6.0-onefile.exe">Download EXE</a>
+            <div class="hint">Windows 10/11 x64 · no installation</div>
+          </article>
+          <article class="download">
+            <h3>Portable ZIP</h3>
+            <div class="kind">LaptopCheck-0.6.0-portable.zip · ~70 MiB</div>
+            <p>Full bundle with FurMark, LibreHardwareMonitor, memtest_vulkan, smartctl, licenses, guides and source. Extract everything first.</p>
+            <a class="btn btn-secondary" href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/LaptopCheck-0.6.0-portable.zip">Download ZIP</a>
+            <div class="hint">Best for a USB drive · run LaptopCheck.exe from the folder</div>
+          </article>
+        </div>
+        <div class="small-links">
+          <a href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/LaptopCheck-0.6.0-source.zip">Source archive</a>
+          <a href="https://github.com/spinshiK/LaptopCheck/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a>
+          <a href="https://github.com/spinshiK/LaptopCheck">GitHub repository</a>
+          <a href="https://github.com/spinshiK/LaptopCheck/blob/main/README.ru.md">Русский README</a>
+        </div>
+        <div class="warning"><strong>SmartScreen:</strong> the EXE is not code-signed, so Windows may show “Unknown publisher”. Choose <strong>More info → Run anyway</strong>. The program works offline and does not send data anywhere.</div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="faq-title">Straight answers.</h2>
+        </div>
+        <details open>
+          <summary>Is LaptopCheck really free?</summary>
+          <p>Yes. The source code is MIT-licensed, and official builds are on GitHub Releases. There is no paid edition, account or upsell.</p>
+        </details>
+        <details>
+          <summary>Does it send my data anywhere?</summary>
+          <p>No. LaptopCheck has no network code, no telemetry and no auto-update. Saved reports contain device names and serial numbers, so share them deliberately.</p>
+        </details>
+        <details>
+          <summary>Can I run it from a USB drive?</summary>
+          <p>Yes. Download the portable ZIP, extract it completely to the USB drive and run <code>LaptopCheck.exe</code>. Keep the helper folders beside it.</p>
+        </details>
+        <details>
+          <summary>Why does Windows show “Unknown publisher”?</summary>
+          <p>The EXE is not signed with a paid code-signing certificate. Use More info → Run anyway. Some corporate security policies block unsigned binaries regardless of the source.</p>
+        </details>
+        <details>
+          <summary>Is this a replacement for MemTest86, OCCT or a repair shop?</summary>
+          <p>No. It is a fast screening and reporting tool. The RAM test checks a dedicated block of up to 2 GiB, not all memory; the stress test is not a stability certification; and the report is not a repair estimate.</p>
+        </details>
+        <details>
+          <summary>Does the laptop/desktop switch work automatically?</summary>
+          <p>The first scan guesses the profile from the presence of a battery. If a laptop battery driver is missing, it may guess “Desktop PC” — click “Laptop” in the sidebar. Checks, guidance, defaults and the report adapt immediately.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#10232a"/><path d="M6 17h5l2.2-6 4.1 12 2.6-7H26" fill="none" stroke="#45d6c5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          LaptopCheck
+        </a>
+        <div class="footer-note">Portable Windows diagnostics for laptops and desktop PCs. Independent open-source project; not affiliated with Geeks3D, LibreHardwareMonitor, smartmontools or GpuZelenograd.</div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/spinshiK/LaptopCheck">GitHub</a>
+        <a href="https://github.com/spinshiK/LaptopCheck/releases">Releases</a>
+        <a href="https://github.com/spinshiK/LaptopCheck/blob/main/docs/QUICKSTART.en.md">Quick start</a>
+        <a href="https://github.com/spinshiK/LaptopCheck/blob/main/third_party/README.md">Third-party notices</a>
+        <a href="https://github.com/spinshiK/LaptopCheck/blob/main/LICENSE">MIT License</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
